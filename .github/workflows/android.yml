@@ -45,6 +45,8 @@ jobs:
           TC="$ANDROID_HOME/ndk/$NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/bin"
           echo "CC_aarch64_linux_android=$TC/aarch64-linux-android26-clang" >> "$GITHUB_ENV"
           echo "AR_aarch64_linux_android=$TC/llvm-ar" >> "$GITHUB_ENV"
+      - name: Sesuaikan NDK r25 untuk cargo-quad-apk (mengharapkan binutils lama)
+        run: bash .github/ndk-compat.sh "$ANDROID_HOME/ndk/$NDK_VERSION"
       - name: Pasang cargo-quad-apk
         run: cargo install cargo-quad-apk --locked || cargo install cargo-quad-apk
       - name: Build APK (ditandatangani debug key, untuk uji coba)

@@ -6,7 +6,7 @@ API, akun, iklan, analytics, maupun permission `INTERNET`. Semua data disimpan d
 ## Stack
 - Rust stable + Macroquad 0.4 (UI)
 - rusqlite 0.32 dengan SQLite *bundled* (dikompilasi ke dalam aplikasi)
-- rand, serde/serde_json, chrono 
+- rand, serde/serde_json, libc (zona waktu lokal)
 - Font DejaVu Sans (di-embed, lisensi di `assets/fonts/LICENSE-DejaVu.txt`)
 
 Tidak ada crate HTTP/socket/TLS di dependency tree (`cargo tree --target aarch64-linux-android`).
