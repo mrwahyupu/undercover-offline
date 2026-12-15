@@ -40,7 +40,14 @@ jobs:
         run: |
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platforms;android-29" "platforms;android-33" "build-tools;33.0.2" "build-tools;29.0.3" "ndk;$NDK_VERSION" > /dev/null
+          "$SDKM" "platforms;android-33" "build-tools;30.0.3" "ndk;$NDK_VERSION" > /dev/null
+          # cargo-quad-apk memakai build-tools tertinggi dan butuh `dx` (hanya ada s.d. 30.x),
+          # jadi buat SDK ringkas yang hanya berisi build-tools 30.0.3.
+          MINI="$RUNNER_TEMP/android-sdk"
+          mkdir -p "$MINI/build-tools" "$MINI/platforms"
+          ln -s "$ANDROID_HOME/build-tools/30.0.3" "$MINI/build-tools/30.0.3"
+          ln -s "$ANDROID_HOME/platforms/android-33" "$MINI/platforms/android-33"
+          echo "QUAD_ANDROID_HOME=$MINI" >> "$GITHUB_ENV"
           echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
           TC="$ANDROID_HOME/ndk/$NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/bin"
           echo "CC_aarch64_linux_android=$TC/aarch64-linux-android26-clang" >> "$GITHUB_ENV"
@@ -49,13 +56,18 @@ jobs:
         run: bash .github/ndk-compat.sh "$ANDROID_HOME/ndk/$NDK_VERSION"
       - name: Pasang cargo-quad-apk
         run: cargo install cargo-quad-apk --locked || cargo install cargo-quad-apk
+      - name: JDK 8 (cargo-quad-apk butuh rt.jar)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "8"
       - name: Build APK (ditandatangani debug key, untuk uji coba)
-        run: cargo quad-apk build --release
+        run: ANDROID_HOME="$QUAD_ANDROID_HOME" ANDROID_SDK_ROOT="$QUAD_ANDROID_HOME" cargo quad-apk build --release
       - name: Cek APK tanpa permission
         run: |
           APK=$(find target/android-artifacts/release/apk -name '*.apk' | head -1)
           echo "APK: $APK"
-          AAPT=$(ls -d $ANDROID_HOME/build-tools/*/ | tail -1)aapt
+          AAPT="$ANDROID_HOME/build-tools/30.0.3/aapt"
           $AAPT dump permissions "$APK"
           cp "$APK" undercover-offline.apk
       - uses: actions/upload-artifact@v4
