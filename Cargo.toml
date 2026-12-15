@@ -2,7 +2,6 @@
 name = "undercover"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.89"
 description = "UNDERCOVER OFFLINE - game pass-and-play 4-16 pemain, 100% offline"
 
 [lib]
@@ -18,8 +17,7 @@ rand = "0.8"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 macroquad = "0.4"
-rusqlite = { version = "0.44.0", features = ["bundled"] }
-uuid = { version = "1.29.3", features = ["v4", "serde"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
 chrono = { version = "0.4.46", default-features = false, features = ["clock", "std"] }
 
 [profile.release]
@@ -37,6 +35,8 @@ build_targets = ["aarch64-linux-android"]
 res = "android_res"
 icon = "@mipmap/ic_launcher"
 version_code = 1
+android_version = 33
+min_sdk_version = 26
 version_name = "1.0.0"
 fullscreen = false
 

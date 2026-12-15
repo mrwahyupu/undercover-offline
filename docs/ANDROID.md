@@ -18,7 +18,7 @@
 - Font dan katalog kata di-embed ke binary; tidak perlu folder `assets` di APK.
 
 ## Opsi A — Build native (disarankan)
-Prasyarat: JDK 17, Android SDK (platform 33/34, build-tools), Android NDK r25b–r27, Rust ≥ 1.89.
+Prasyarat: JDK 17, Android SDK (platform 33/34, build-tools), Android NDK r25b–r27, Rust stable terbaru.
 
 ```bash
 rustup target add aarch64-linux-android
@@ -44,7 +44,7 @@ export AR_aarch64_linux_android=$TOOLCHAIN/llvm-ar
 docker run --rm -v "$(pwd)":/root/src -w /root/src notfl3/cargo-apk \
   bash -c "rustup update stable && rustup default stable && rustup target add aarch64-linux-android && cargo quad-apk build --release"
 ```
-Image `notfl3/cargo-apk` membawa Rust lama; `rustup update` diperlukan karena proyek butuh Rust ≥ 1.89.
+Image `notfl3/cargo-apk` membawa Rust lama; `rustup update` diperlukan karena proyek butuh Rust stable terbaru.
 
 ## Tanda tangan rilis
 ```bash

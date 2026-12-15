@@ -216,3 +216,12 @@ fn time_helpers() {
     assert!(format_local(&iso).contains(' '));
     assert_eq!(format_local("bukan tanggal"), "bukan tanggal");
 }
+
+#[test]
+fn ids_are_uuid_v4_shaped_and_unique() {
+    let a = new_id();
+    assert_eq!(a.len(), 36);
+    assert_eq!(&a[14..15], "4");
+    assert!(matches!(&a[19..20], "8" | "9" | "a" | "b"));
+    assert_ne!(a, new_id());
+}

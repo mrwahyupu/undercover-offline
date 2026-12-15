@@ -35,8 +35,20 @@ pub fn format_local(iso: &str) -> String {
     }
 }
 
+/// ID acak format UUID v4 (122 bit acak dari OS RNG lewat `rand`).
 pub fn new_id() -> String {
-    uuid::Uuid::new_v4().to_string()
+    let mut b: [u8; 16] = rand::random();
+    b[6] = (b[6] & 0x0f) | 0x40; // versi 4
+    b[8] = (b[8] & 0x3f) | 0x80; // varian RFC 4122
+    let h: String = b.iter().map(|x| format!("{x:02x}")).collect();
+    format!(
+        "{}-{}-{}-{}-{}",
+        &h[0..8],
+        &h[8..12],
+        &h[12..16],
+        &h[16..20],
+        &h[20..32]
+    )
 }
 
 /// Error konversi untuk nilai enum TEXT yang tidak dikenal.
