@@ -35,7 +35,7 @@ pub fn draw(app: &mut App) {
         Screen::DetectiveAction { selected } => detective_action::draw(app, selected),
         Screen::DetectiveResult => detective_action::draw_result(app),
         Screen::Handback => common::draw_handback(app),
-        Screen::Vote { voter, selected } => voting::draw_ballot(app, voter, selected),
+        Screen::OpenCard { selected } => voting::draw_open_card(app, selected),
         Screen::VoteResult => voting::draw_result(app),
         Screen::MrWhiteGuess => mr_white::draw_guess(app),
         Screen::MrWhiteResult => mr_white::draw_result(app),

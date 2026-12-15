@@ -354,6 +354,33 @@ impl GameSession {
         })
     }
 
+    /// Mode "Buka Kartu": eliminasi langsung pemain yang dipilih kelompok (satu transaksi).
+    pub fn open_card(
+        &mut self,
+        db: &mut Database,
+        target: PlayerId,
+    ) -> Result<VoteOutcome, GameError> {
+        self.apply(
+            db,
+            |g| g.open_card(target),
+            |s, conn, outcome| {
+                if let VoteOutcome::Eliminated(id) = outcome {
+                    round_repository::insert_elimination(
+                        conn,
+                        &s.current_round_id,
+                        &s.player_ids[*id],
+                        s.game.players[*id].role,
+                    )?;
+                }
+                Ok(())
+            },
+        )
+    }
+
+    pub fn skip_elimination(&mut self, db: &mut Database) -> Result<VoteOutcome, GameError> {
+        self.apply(db, Game::skip_elimination, |_, _, _| Ok(()))
+    }
+
     pub fn mr_white_guess(
         &mut self,
         db: &mut Database,

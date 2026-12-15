@@ -20,7 +20,6 @@ pub const ANDROID_PACKAGE: &str = "com.undercoverwoi.undercover";
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PassPurpose {
     Reveal(PlayerId),
-    Vote(PlayerId),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -55,8 +54,8 @@ pub enum Screen {
     DetectiveResult,
     /// Layar netral setelah aksi privat.
     Handback,
-    Vote {
-        voter: PlayerId,
+    /// Layar publik: pilih pemain yang kartunya dibuka.
+    OpenCard {
         selected: Option<PlayerId>,
     },
     VoteResult,
@@ -118,8 +117,6 @@ pub struct App {
     pub toast: Option<(String, f64)>,
     /// Hasil reveal untuk layar privat yang sedang terbuka.
     pub reveal: Option<(Role, Option<String>)>,
-    pub vote_queue: Vec<PlayerId>,
-    pub vote_pos: usize,
     pub last_outcome: Option<VoteOutcome>,
     pub guess_input: String,
     pub last_guess_correct: Option<bool>,
@@ -149,8 +146,6 @@ impl App {
             can_resume: false,
             toast: None,
             reveal: None,
-            vote_queue: Vec::new(),
-            vote_pos: 0,
             last_outcome: None,
             guess_input: String::new(),
             last_guess_correct: None,
@@ -324,14 +319,7 @@ impl App {
             GamePhase::Discussion => Screen::Discussion,
             GamePhase::DoctorAction => Screen::RoleGate(Role::Doctor),
             GamePhase::DetectiveAction => Screen::RoleGate(Role::Detective),
-            GamePhase::Voting | GamePhase::Revote => {
-                self.vote_queue = g.alive_players();
-                self.vote_pos = 0;
-                match self.vote_queue.first() {
-                    Some(&v) => Screen::PassDevice(PassPurpose::Vote(v)),
-                    None => Screen::Discussion,
-                }
-            }
+            GamePhase::Voting | GamePhase::Revote => Screen::OpenCard { selected: None },
             GamePhase::MrWhiteGuess => {
                 self.guess_input.clear();
                 Screen::MrWhiteGuess
@@ -339,28 +327,6 @@ impl App {
             GamePhase::Finished => Screen::Result,
         };
         self.go(next);
-    }
-
-    /// Dipanggil setelah satu pemain memberi suara (atau melewati giliran Mr. White).
-    pub fn next_voter(&mut self) {
-        self.vote_pos += 1;
-        if let Some(&v) = self.vote_queue.get(self.vote_pos) {
-            self.go(Screen::PassDevice(PassPurpose::Vote(v)));
-            return;
-        }
-        let Some(s) = self.session.as_mut() else {
-            return;
-        };
-        match s.resolve_votes(&mut self.db) {
-            Ok(outcome) => {
-                self.last_outcome = Some(outcome);
-                self.go(Screen::VoteResult);
-            }
-            Err(e) => {
-                self.toast(e.to_string());
-                self.route_by_phase();
-            }
-        }
     }
 }
 

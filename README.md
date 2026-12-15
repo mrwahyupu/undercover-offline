@@ -39,8 +39,7 @@ Engine berjalan di memori. Database hanya ditulis saat aksi gameplay terjadi (bu
 ## Fitur
 - Setup 4–16 pemain (nama unik, diingat dari sesi terakhir), komposisi role + rekomendasi, pilihan kategori kata.
 - Reveal role privat per pemain dengan layar “Serahkan perangkat ke …”.
-- Diskusi dengan urutan bicara bergilir, aksi Doctor & Detective (layar privat), voting rahasia per pemain,
-  revote satu kali, eliminasi dengan pengumuman role, tebakan Mr. White, layar hasil dengan skor.
+- Diskusi dengan urutan bicara bergilir, aksi Doctor & Detective (layar privat),   buka kartu pemain yang dipilih kelompok, tebakan Mr. White, layar hasil dengan skor.
 - Statistik per nama pemain, riwayat 100 permainan, katalog kata (aktif/nonaktif, tambah pasangan sendiri).
 - Permainan tersimpan otomatis dan bisa dilanjutkan setelah aplikasi ditutup.
 
@@ -49,8 +48,10 @@ Engine berjalan di memori. Database hanya ditulis saat aksi gameplay terjadi (bu
 - Undercover menerima kata alternatif. Mr. White tidak menerima kata.
 - Doctor melindungi satu pemain hidup **lain** per ronde dari eliminasi voting.
 - Detective memeriksa satu pemain hidup selain dirinya; role tepat hanya tampil di layar privat Detective.
-- Voting: pemain hidup selain Mr. White memberi satu suara kepada pemain hidup lain.
-- Suara tertinggi dieliminasi. Seri → satu revote; masih seri → tidak ada eliminasi.
+- **Buka Kartu** (mulai v1.2): kelompok memutuskan secara lisan siapa yang dikeluarkan, pemandu
+  memilih nama pemain itu dan kartunya dibuka (role diumumkan). Bisa juga “Tidak Ada yang Dikeluarkan”.
+  Perlindungan Doctor tetap berlaku. (Engine masih menyimpan aturan voting rahasia + revote,
+  tetapi tidak dipakai di UI.)
 - Mr. White yang tereliminasi menebak kata Civilian; benar → Mr. White menang.
 - Civilian menang jika tidak ada Undercover dan Mr. White yang hidup.
 - Undercover menang jika Undercover hidup ≥ seluruh pemain non-Undercover yang hidup.

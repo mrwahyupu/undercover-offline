@@ -103,24 +103,16 @@ async fn main() {
     app.detective_result = Some((0, role));
     app.go(Screen::DetectiveResult);
     shot(&mut app, &out, "10_detective_result").await;
-    app.route_by_phase();
-    shot(&mut app, &out, "11_pass_vote").await;
-    app.go(Screen::Vote {
-        voter: 0,
-        selected: Some(3),
-    });
-    shot(&mut app, &out, "12_ballot").await;
-    app.go(Screen::Vote {
-        voter: 3,
-        selected: None,
-    });
-    shot(&mut app, &out, "13_ballot_mrwhite").await;
-    for (v, t) in [(0, 3), (1, 3), (2, 3), (4, 3), (5, 0), (6, 3)] {
-        app.session.as_mut().unwrap().cast_vote(v, t).unwrap();
-    }
-    app.vote_queue = vec![0];
-    app.vote_pos = 0;
-    app.next_voter();
+    app.go(Screen::OpenCard { selected: Some(3) });
+    shot(&mut app, &out, "11_open_card").await;
+    let outcome = app
+        .session
+        .as_mut()
+        .unwrap()
+        .open_card(&mut app.db, 3)
+        .unwrap();
+    app.last_outcome = Some(outcome);
+    app.go(Screen::VoteResult);
     shot(&mut app, &out, "14_vote_result").await;
     app.route_by_phase();
     shot(&mut app, &out, "15_mrwhite_guess").await;
@@ -148,10 +140,11 @@ async fn main() {
         .unwrap()
         .skip_detective_action(&mut app.db)
         .unwrap();
-    for (v, t) in [(0, 1), (1, 0), (2, 0), (4, 0), (5, 0), (6, 0)] {
-        app.session.as_mut().unwrap().cast_vote(v, t).unwrap();
-    }
-    app.next_voter();
+    app.session
+        .as_mut()
+        .unwrap()
+        .open_card(&mut app.db, 0)
+        .unwrap();
     app.route_by_phase();
     shot(&mut app, &out, "17_result").await;
     app.go(Screen::Stats);

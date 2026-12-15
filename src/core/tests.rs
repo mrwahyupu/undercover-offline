@@ -337,3 +337,40 @@ fn dead_player_cannot_vote_or_be_targeted() {
     assert_eq!(g.cast_vote(0, 5), Err(GameError::InvalidTarget));
     assert!(!g.vote_targets(0).contains(&5));
 }
+
+#[test]
+fn open_card_eliminates_directly() {
+    let mut g = game_with(&[U, C, C, C, C]);
+    assert_eq!(g.open_card(1), Err(GameError::InvalidPhase));
+    g.end_discussion().unwrap();
+    assert_eq!(g.open_card(2).unwrap(), VoteOutcome::Eliminated(2));
+    assert!(!g.players[2].alive);
+    assert_eq!(g.round, 2);
+    g.end_discussion().unwrap();
+    assert_eq!(g.open_card(2), Err(GameError::PlayerDead));
+    assert_eq!(g.open_card(0).unwrap(), VoteOutcome::Eliminated(0));
+    assert_eq!(g.result, Some(GameResult::Civilian));
+}
+
+#[test]
+fn open_card_respects_doctor_and_mr_white() {
+    let mut g = game_with(&[U, Doc, MW, C, C, C]);
+    g.end_discussion().unwrap();
+    g.doctor_protect(1, 3).unwrap();
+    assert_eq!(g.open_card(3).unwrap(), VoteOutcome::Protected(3));
+    assert!(g.players[3].alive);
+    g.end_discussion().unwrap();
+    g.skip_doctor_action().unwrap();
+    assert_eq!(g.open_card(2).unwrap(), VoteOutcome::Eliminated(2));
+    assert_eq!(g.phase, GamePhase::MrWhiteGuess);
+}
+
+#[test]
+fn skip_elimination_moves_to_next_round() {
+    let mut g = game_with(&[U, C, C, C, C]);
+    g.end_discussion().unwrap();
+    assert_eq!(g.skip_elimination().unwrap(), VoteOutcome::Skipped);
+    assert_eq!(g.round, 2);
+    assert_eq!(g.phase, GamePhase::Discussion);
+    assert!(g.players.iter().all(|p| p.alive));
+}

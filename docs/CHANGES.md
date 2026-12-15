@@ -22,3 +22,11 @@
   tebakan Mr. White → cek kemenangan → `game_result` → commit).
 - Pemulihan sesi `IN_PROGRESS` (termasuk perlindungan Doctor, hasil Detective, dan Mr. White yang belum menebak).
 - 41 unit test (engine, database, service end-to-end).
+
+## v1.2 — Buka Kartu
+- Voting rahasia per pemain (serah HP bergiliran) diganti layar **Buka Kartu**: kelompok memutuskan
+  secara lisan, pemandu memilih pemain, kartunya langsung dibuka (konfirmasi dua kali ketuk).
+- Opsi “Tidak Ada yang Dikeluarkan” untuk melanjutkan ke ronde berikutnya.
+- Engine: `Game::open_card`, `Game::skip_elimination`; service menyimpan `player_elimination`
+  dalam satu transaksi (tanpa baris `vote`).
+- Katalog bawaan: 40 pasangan kata per kategori (320 total).

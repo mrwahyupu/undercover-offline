@@ -52,19 +52,6 @@ pub fn draw_pass_device(app: &mut App, purpose: PassPurpose) {
             "LIHAT ROLE",
             "Pastikan tidak ada pemain lain yang melihat layar sebelum menekan tombol.",
         ),
-        PassPurpose::Vote(id) => (
-            id,
-            if app
-                .session
-                .as_ref()
-                .is_some_and(|s| s.game.ballot_number() == 2)
-            {
-                "REVOTE RAHASIA"
-            } else {
-                "VOTING RAHASIA"
-            },
-            "Pilihanmu tidak akan ditampilkan ke pemain lain.",
-        ),
     };
     let name = player_name(app, id);
     menu_button(app);
@@ -90,9 +77,6 @@ pub fn draw_pass_device(app: &mut App, purpose: PassPurpose) {
                 s.game.revealed_players.len(),
                 s.game.players.len()
             ),
-            PassPurpose::Vote(_) => {
-                format!("Suara {} / {}", app.vote_pos + 1, app.vote_queue.len())
-            }
         };
         app.ui
             .text_center(&progress, cx, app.ui.h - 130.0, 14.0, theme::MUTED);
@@ -111,10 +95,6 @@ pub fn draw_pass_device(app: &mut App, purpose: PassPurpose) {
             PassPurpose::Reveal(player) => app.go(Screen::Reveal {
                 player,
                 shown: false,
-            }),
-            PassPurpose::Vote(voter) => app.go(Screen::Vote {
-                voter,
-                selected: None,
             }),
         }
     }

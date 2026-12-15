@@ -19,6 +19,8 @@ pub enum VoteOutcome {
     Protected(PlayerId),
     /// Tidak ada suara sah.
     NoVotes,
+    /// Kelompok memutuskan tidak mengeluarkan siapa pun ronde ini.
+    Skipped,
 }
 
 impl Game {
@@ -119,12 +121,42 @@ impl Game {
             return Ok(VoteOutcome::TieNoElimination(leaders));
         }
 
-        let target = leaders[0];
+        Ok(self.eliminate(leaders[0]))
+    }
+
+    /// Mode "Buka Kartu": kelompok berdiskusi/memilih secara lisan, lalu pemandu
+    /// langsung membuka kartu pemain yang dipilih (tanpa voting per pemain).
+    /// Perlindungan Doctor, tebakan Mr. White, dan cek kemenangan tetap berlaku.
+    pub fn open_card(&mut self, target: PlayerId) -> Result<VoteOutcome, GameError> {
+        if !matches!(self.phase, GamePhase::Voting | GamePhase::Revote) {
+            return Err(GameError::InvalidPhase);
+        }
+        if !self.player(target)?.alive {
+            return Err(GameError::PlayerDead);
+        }
+        self.votes.clear();
+        self.last_tally.clear();
+        self.last_eliminated = None;
+        Ok(self.eliminate(target))
+    }
+
+    /// Mode "Buka Kartu": tidak ada yang dikeluarkan ronde ini.
+    pub fn skip_elimination(&mut self) -> Result<VoteOutcome, GameError> {
+        if !matches!(self.phase, GamePhase::Voting | GamePhase::Revote) {
+            return Err(GameError::InvalidPhase);
+        }
+        self.votes.clear();
+        self.last_tally.clear();
+        self.last_eliminated = None;
+        self.finish_round();
+        Ok(VoteOutcome::Skipped)
+    }
+
+    fn eliminate(&mut self, target: PlayerId) -> VoteOutcome {
         if self.protected_player == Some(target) {
             self.finish_round();
-            return Ok(VoteOutcome::Protected(target));
+            return VoteOutcome::Protected(target);
         }
-
         self.players[target].alive = false;
         self.last_eliminated = Some(target);
         if self.players[target].role == Role::MrWhite {
@@ -133,7 +165,7 @@ impl Game {
         } else {
             self.finish_round();
         }
-        Ok(VoteOutcome::Eliminated(target))
+        VoteOutcome::Eliminated(target)
     }
 
     /// Mr. White yang tereliminasi menebak kata Civilian. Benar -> Mr. White menang.

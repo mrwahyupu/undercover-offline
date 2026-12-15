@@ -36,10 +36,10 @@ label = "Undercover Woi"
 build_targets = ["aarch64-linux-android"]
 res = "android_res"
 icon = "@mipmap/ic_launcher"
-version_code = 3
+version_code = 4
 android_version = 33
 min_sdk_version = 26
-version_name = "1.1.0"
+version_name = "1.2.0"
 fullscreen = false
 
 [package.metadata.android.activity_attributes]

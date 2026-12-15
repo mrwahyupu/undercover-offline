@@ -283,3 +283,40 @@ fn reveal_phase_is_restored_from_start() {
     assert_eq!(r.game.phase, GamePhase::Reveal);
     assert!(r.game.revealed_players.is_empty());
 }
+
+#[test]
+fn open_card_is_persisted() {
+    let mut db = Database::open_in_memory().unwrap();
+    let mut s = session(
+        &mut db,
+        &[Undercover, MrWhite, Civilian, Civilian, Civilian, Civilian],
+    );
+    s.end_discussion(&mut db).unwrap();
+    let r1 = s.current_round_id.clone();
+    assert_eq!(s.skip_elimination(&mut db).unwrap(), VoteOutcome::Skipped);
+    assert_eq!(
+        count(
+            &db,
+            "SELECT COUNT(*) FROM player_elimination WHERE round_id=?1",
+            &r1
+        ),
+        0
+    );
+    s.end_discussion(&mut db).unwrap();
+    let r2 = s.current_round_id.clone();
+    assert_eq!(s.open_card(&mut db, 0).unwrap(), VoteOutcome::Eliminated(0));
+    assert_eq!(count(&db, "SELECT COUNT(*) FROM player_elimination WHERE round_id=?1 AND revealed_role='UNDERCOVER'", &r2), 1);
+    assert!(s.game.result.is_none(), "Mr. White masih hidup");
+    s.end_discussion(&mut db).unwrap();
+    assert_eq!(s.open_card(&mut db, 1).unwrap(), VoteOutcome::Eliminated(1));
+    assert!(!s.mr_white_guess(&mut db, 1, "salah").unwrap());
+    assert_eq!(s.game.result, Some(GameResult::Civilian));
+    assert_eq!(
+        count(
+            &db,
+            "SELECT COUNT(*) FROM game_result WHERE session_id=?1 AND winning_team='CIVILIAN'",
+            &s.session_id
+        ),
+        1
+    );
+}
