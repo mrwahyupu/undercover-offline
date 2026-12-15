@@ -225,3 +225,13 @@ fn ids_are_uuid_v4_shaped_and_unique() {
     assert!(matches!(&a[19..20], "8" | "9" | "a" | "b"));
     assert_ne!(a, new_id());
 }
+
+#[test]
+fn utc_roundtrip() {
+    for secs in [0i64, 951_782_400, 1_765_765_000, 4_102_444_799] {
+        let iso = format_utc(secs);
+        assert_eq!(parse_utc(&iso), Some(secs), "{iso}");
+    }
+    assert_eq!(format_utc(1_765_765_000), "2025-12-15T02:16:40Z");
+    assert_eq!(parse_utc("2026-13-01T00:00:00Z"), None);
+}
