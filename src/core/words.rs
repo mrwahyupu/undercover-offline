@@ -107,7 +107,15 @@ mod tests {
     #[test]
     fn builtin_catalog_is_valid_and_unique() {
         let set = WordSet::default();
-        assert!(set.pairs.len() >= 30);
+        assert!(set.pairs.len() >= 320);
+        let mut per_category = std::collections::BTreeMap::new();
+        for p in &set.pairs {
+            *per_category.entry(p.category.as_str()).or_insert(0) += 1;
+        }
+        assert_eq!(per_category.len(), 8);
+        for (cat, n) in &per_category {
+            assert!(*n >= 40, "kategori {cat} hanya {n} pasangan");
+        }
         let mut ids: Vec<_> = set.pairs.iter().map(|p| p.id.clone()).collect();
         ids.sort();
         ids.dedup();
