@@ -1,0 +1,45 @@
+[package]
+name = "undercover"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+description = "UNDERCOVER OFFLINE - game pass-and-play 4-16 pemain, 100% offline"
+
+[lib]
+name = "undercover"
+path = "src/lib.rs"
+
+[[bin]]
+name = "undercover"
+path = "src/main.rs"
+
+[dependencies]
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+macroquad = "0.4"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+uuid = { version = "1.29.3", features = ["v4", "serde"] }
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "std"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+# Konfigurasi APK untuk cargo-quad-apk (lihat docs/ANDROID.md).
+# Tidak ada <uses-permission>: aplikasi tidak meminta INTERNET maupun izin lain.
+[package.metadata.android]
+package_name = "com.undercoveroffline.game"
+label = "Undercover Offline"
+build_targets = ["aarch64-linux-android"]
+res = "android_res"
+icon = "@mipmap/ic_launcher"
+version_code = 1
+version_name = "1.0.0"
+fullscreen = false
+
+[package.metadata.android.activity_attributes]
+"android:exported" = "true"
+"android:screenOrientation" = "portrait"
