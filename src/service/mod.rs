@@ -156,6 +156,7 @@ impl GameSession {
         if game.phase == GamePhase::Finished {
             return Ok(None);
         }
+        game.shuffle_speaking_order();
         Ok(Some(Self {
             game,
             session_id: session.session_id,

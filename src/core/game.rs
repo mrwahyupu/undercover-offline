@@ -129,6 +129,9 @@ pub struct Game {
     /// Rekap suara ballot terakhir yang sudah diselesaikan (untuk layar hasil).
     pub last_tally: Vec<(PlayerId, usize)>,
     pub revealed_players: BTreeSet<PlayerId>,
+    /// Urutan giliran bicara ronde ini (diacak setiap ronde, Mr. White tidak pernah pertama).
+    #[serde(default)]
+    pub speaking_order: Vec<PlayerId>,
 }
 
 impl Game {
@@ -221,6 +224,7 @@ impl Game {
             votes: BTreeMap::new(),
             last_tally: Vec::new(),
             revealed_players: BTreeSet::new(),
+            speaking_order: Vec::new(),
         })
     }
 
@@ -260,8 +264,23 @@ impl Game {
         self.revealed_players.insert(id);
         if self.revealed_players.len() == self.players.len() {
             self.phase = GamePhase::Discussion;
+            self.shuffle_speaking_order();
         }
         Ok(answer)
+    }
+
+    /// Mengacak urutan giliran bicara pemain hidup. Mr. White (yang tidak punya kata)
+    /// tidak pernah mendapat giliran pertama, selama masih ada pemain lain.
+    pub fn shuffle_speaking_order(&mut self) {
+        let mut order = self.alive_players();
+        order.shuffle(&mut thread_rng());
+        if let Some(pos) = order
+            .iter()
+            .position(|id| self.players[*id].role != Role::MrWhite)
+        {
+            order.swap(0, pos);
+        }
+        self.speaking_order = order;
     }
 
     /// Mengakhiri diskusi dan masuk ke aksi role (Doctor -> Detective) lalu voting.

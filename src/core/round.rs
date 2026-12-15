@@ -15,5 +15,6 @@ impl Game {
         self.revote_used = false;
         self.votes.clear();
         self.phase = GamePhase::Discussion;
+        self.shuffle_speaking_order();
     }
 }

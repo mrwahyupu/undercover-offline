@@ -374,3 +374,48 @@ fn skip_elimination_moves_to_next_round() {
     assert_eq!(g.phase, GamePhase::Discussion);
     assert!(g.players.iter().all(|p| p.alive));
 }
+
+#[test]
+fn speaking_order_is_random_alive_and_mr_white_never_first() {
+    let mut firsts = std::collections::BTreeSet::new();
+    for _ in 0..200 {
+        let mut g = game_with(&[U, MW, C, C, C, C]);
+        let mut order = g.speaking_order.clone();
+        assert_ne!(order[0], 1, "Mr. White tidak boleh pertama");
+        firsts.insert(order[0]);
+        order.sort();
+        assert_eq!(order, vec![0, 1, 2, 3, 4, 5]);
+        // Ronde baru: urutan diacak ulang dan hanya berisi pemain hidup.
+        g.end_discussion().unwrap();
+        g.open_card(3).unwrap();
+        let mut order = g.speaking_order.clone();
+        order.sort();
+        assert_eq!(order, vec![0, 1, 2, 4, 5]);
+    }
+    assert!(
+        firsts.len() >= 4,
+        "giliran pertama harus bervariasi: {firsts:?}"
+    );
+}
+
+#[test]
+fn undercover_and_mr_white_seats_are_random() {
+    let mut uc_seats = std::collections::BTreeSet::new();
+    let mut mw_seats = std::collections::BTreeSet::new();
+    for _ in 0..300 {
+        let g = Game::new(names(8), GameConfig::default(), &WordSet::default()).unwrap();
+        for p in &g.players {
+            match p.role {
+                U => {
+                    uc_seats.insert(p.id);
+                }
+                MW => {
+                    mw_seats.insert(p.id);
+                }
+                _ => {}
+            }
+        }
+    }
+    assert_eq!(uc_seats.len(), 8, "Undercover bisa di kursi mana pun");
+    assert_eq!(mw_seats.len(), 8, "Mr. White bisa di kursi mana pun");
+}

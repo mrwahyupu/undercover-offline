@@ -13,33 +13,42 @@ pub fn draw(app: &mut App) {
     let g = &s.game;
     let alive = g.alive_players();
     let round = g.round;
-    // Pemain pertama yang berbicara bergilir setiap ronde.
-    let first = alive
-        .get((round as usize - 1) % alive.len().max(1))
-        .copied();
-    let rows: Vec<(String, bool, Option<&'static str>, bool)> = g
-        .players
+    // Baris: (nama, hidup, role jika sudah dibuka, nomor giliran).
+    let mut rows: Vec<(String, bool, Option<&'static str>, Option<usize>)> = g
+        .speaking_order
         .iter()
-        .map(|p| {
-            (
-                p.name.clone(),
-                p.alive,
-                (!p.alive).then(|| p.role.label()),
-                Some(p.id) == first,
-            )
-        })
+        .enumerate()
+        .filter(|(_, id)| g.players[**id].alive)
+        .map(|(i, id)| (g.players[*id].name.clone(), true, None, Some(i + 1)))
         .collect();
+    // Pemain hidup yang belum ada di urutan (mis. data lama) ditaruh di akhir.
+    for id in &alive {
+        if !g.speaking_order.contains(id) {
+            rows.push((
+                g.players[*id].name.clone(),
+                true,
+                None,
+                Some(rows.len() + 1),
+            ));
+        }
+    }
+    rows.extend(
+        g.players
+            .iter()
+            .filter(|p| !p.alive)
+            .map(|p| (p.name.clone(), false, Some(p.role.label()), None)),
+    );
     let alive_count = alive.len();
 
     let top = app.ui.header(
         &format!("Ronde {round}"),
-        Some(&format!("{alive_count} pemain hidup. Bergiliran beri satu petunjuk tentang katamu tanpa menyebutnya.")),
+        Some(&format!("{alive_count} pemain hidup. Urutan giliran diacak tiap ronde. Beri satu petunjuk tentang katamu tanpa menyebutnya.")),
     );
     let (x, w) = app.ui.column();
     let footer = app.ui.footer_top(1, BTN_H);
     app.ui.begin_scroll(top, footer - 10.0);
     let mut y = top + 4.0;
-    for (name, is_alive, role, starts) in &rows {
+    for (name, is_alive, role, turn) in &rows {
         let h = 50.0;
         app.ui.rounded(
             x,
@@ -67,10 +76,15 @@ pub fn draw(app: &mut App) {
             let tw = app.ui.measure(r, 13.0);
             app.ui
                 .text(r, x + w - tw - 12.0, y + 18.0, 13.0, theme::DANGER);
-        } else if *starts {
-            let tw = app.ui.measure("MULAI", 13.0);
+        } else if let Some(n) = turn {
+            let label = if *n == 1 {
+                "MULAI".to_string()
+            } else {
+                format!("#{n}")
+            };
+            let tw = app.ui.measure(&label, 13.0);
             app.ui
-                .text("MULAI", x + w - tw - 12.0, y + 18.0, 13.0, theme::ACCENT_HI);
+                .text(&label, x + w - tw - 12.0, y + 18.0, 13.0, theme::ACCENT_HI);
         }
         y += h + 6.0;
     }
