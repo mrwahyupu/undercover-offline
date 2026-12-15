@@ -29,15 +29,17 @@ strip = true
 # Konfigurasi APK untuk cargo-quad-apk (lihat docs/ANDROID.md).
 # Tidak ada <uses-permission>: aplikasi tidak meminta INTERNET maupun izin lain.
 [package.metadata.android]
-package_name = "com.undercoveroffline.game"
-label = "Undercover Offline"
+# Segmen terakhir package_name WAJIB sama dengan nama crate ("undercover"):
+# cargo-quad-apk memakainya untuk System.loadLibrary().
+package_name = "com.undercoverwoi.undercover"
+label = "Undercover Woi"
 build_targets = ["aarch64-linux-android"]
 res = "android_res"
 icon = "@mipmap/ic_launcher"
-version_code = 1
+version_code = 2
 android_version = 33
 min_sdk_version = 26
-version_name = "1.0.0"
+version_name = "1.0.1"
 fullscreen = false
 
 [package.metadata.android.activity_attributes]

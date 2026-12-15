@@ -18,7 +18,10 @@ Catatan teknis workflow (cargo-quad-apk 0.1.4 dibuat untuk toolchain lama):
 
 ## Konfigurasi yang sudah disiapkan
 - `Cargo.toml` → `[package.metadata.android]` untuk **cargo-quad-apk** (packager resmi Macroquad):
-  - `package_name = "com.undercoveroffline.game"`, label “Undercover Offline”
+  - `package_name = "com.undercoverwoi.undercover"`, label “Undercover Woi”.
+    **Segmen terakhir `package_name` harus sama dengan nama crate (`undercover`)**, karena
+    cargo-quad-apk memakainya untuk `System.loadLibrary(...)`. Jika berbeda, aplikasi langsung
+    tertutup saat dibuka (UnsatisfiedLinkError). Workflow CI memeriksa hal ini.
   - `build_targets = ["aarch64-linux-android"]`
   - orientasi `portrait`, `android:exported = "true"` (wajib API 31+)
   - ikon di `android_res/mipmap-*/ic_launcher.png`

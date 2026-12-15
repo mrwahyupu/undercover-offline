@@ -3,11 +3,12 @@ use undercover::app::App;
 
 fn window_conf() -> Conf {
     Conf {
-        window_title: "UNDERCOVER".to_owned(),
+        window_title: "Undercover Woi".to_owned(),
         window_width: 420,
         window_height: 820,
         window_resizable: true,
-        sample_count: 4,
+        // MSAA bisa membuat pemilihan konfigurasi EGL gagal di sebagian HP Android.
+        sample_count: if cfg!(target_os = "android") { 1 } else { 4 },
         ..Default::default()
     }
 }

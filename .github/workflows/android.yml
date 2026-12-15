@@ -69,6 +69,10 @@ jobs:
           echo "APK: $APK"
           AAPT="$ANDROID_HOME/build-tools/30.0.3/aapt"
           $AAPT dump permissions "$APK"
+          # Pastikan nama library native sesuai System.loadLibrary(<segmen terakhir package_name>).
+          LIBNAME=$(grep -m1 '^package_name' Cargo.toml | sed 's/.*"\(.*\)".*/\1/' | awk -F. '{print $NF}')
+          echo "Library yang dimuat: lib$LIBNAME.so"
+          unzip -l "$APK" | grep -q "lib/arm64-v8a/lib$LIBNAME.so"
           cp "$APK" undercover-offline.apk
       - uses: actions/upload-artifact@v4
         with:

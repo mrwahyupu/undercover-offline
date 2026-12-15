@@ -15,7 +15,7 @@ use crate::service::GameSession;
 use crate::ui::Ui;
 
 /// Nama paket Android (harus sama dengan `[package.metadata.android] package_name`).
-pub const ANDROID_PACKAGE: &str = "com.undercoveroffline.game";
+pub const ANDROID_PACKAGE: &str = "com.undercoverwoi.undercover";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PassPurpose {
