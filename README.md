@@ -45,7 +45,8 @@ Engine berjalan di memori. Database hanya ditulis saat aksi gameplay terjadi (bu
 
 ## Aturan v1.0
 - Civilian, Doctor, dan Detective berada di tim Civilian dan menerima kata Civilian.
-- Undercover menerima kata alternatif. Mr. White tidak menerima kata.
+- Undercover menerima kata alternatif tetapi tidak diberi tahu perannya (layar reveal menampilkan
+  CIVILIAN); perannya baru terbuka saat dikeluarkan. Mr. White tidak menerima kata.
 - Doctor melindungi satu pemain hidup **lain** per ronde dari eliminasi voting.
 - Detective memeriksa satu pemain hidup selain dirinya; role tepat hanya tampil di layar privat Detective.
 - **Buka Kartu** (mulai v1.2): kelompok memutuskan secara lisan siapa yang dikeluarkan, pemandu

@@ -64,10 +64,12 @@ pub fn draw(app: &mut App, player: usize, shown: bool) {
         return;
     }
 
-    let Some((role, word)) = app.reveal.clone() else {
+    let Some((true_role, word)) = app.reveal.clone() else {
         app.route_by_phase();
         return;
     };
+    // Undercover tidak diberi tahu perannya.
+    let role = true_role.shown_to_self();
     let mut y = app.ui.h * 0.12;
     app.ui.text_center(&name, cx, y, 20.0, theme::MUTED);
     y += 40.0;

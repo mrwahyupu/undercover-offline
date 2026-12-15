@@ -29,4 +29,6 @@
 - Opsi “Tidak Ada yang Dikeluarkan” untuk melanjutkan ke ronde berikutnya.
 - Engine: `Game::open_card`, `Game::skip_elimination`; service menyimpan `player_elimination`
   dalam satu transaksi (tanpa baris `vote`).
+- Undercover tidak tahu perannya: layar reveal menampilkan CIVILIAN + kata Undercover;
+  role asli baru muncul saat kartunya dibuka (Detective tetap melihat role asli).
 - Katalog bawaan: 40 pasangan kata per kategori (320 total).

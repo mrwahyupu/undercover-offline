@@ -5,7 +5,7 @@ use super::common::BTN_H;
 
 const RULES: &[(&str, &str)] = &[
     ("Persiapan", "4-16 pemain memakai satu perangkat. Setiap pemain melihat role dan katanya secara rahasia, lalu menyerahkan perangkat ke pemain berikutnya."),
-    ("Role", "CIVILIAN menerima kata Civilian. UNDERCOVER menerima kata yang mirip tetapi berbeda. MR. WHITE tidak menerima kata. DOCTOR dan DETECTIVE menerima kata Civilian dan menang bersama tim Civilian."),
+    ("Role", "CIVILIAN menerima kata Civilian. UNDERCOVER menerima kata yang mirip tetapi berbeda, dan TIDAK diberi tahu bahwa ia Undercover (layarnya menampilkan CIVILIAN); perannya baru terlihat saat kartunya dibuka. MR. WHITE tidak menerima kata. DOCTOR dan DETECTIVE menerima kata Civilian dan menang bersama tim Civilian."),
     ("Diskusi", "Bergiliran, setiap pemain hidup menjelaskan katanya dengan satu petunjuk tanpa menyebut kata itu."),
     ("Doctor", "Setiap ronde Doctor boleh melindungi satu pemain hidup lain. Jika kartu pemain itu dibuka, ia selamat dan tidak keluar."),
     ("Detective", "Setiap ronde Detective boleh memeriksa satu pemain hidup lain dan melihat role tepatnya. Hasil hanya muncul di layar privat Detective."),

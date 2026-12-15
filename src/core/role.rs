@@ -49,11 +49,21 @@ impl Role {
     /// Penjelasan singkat untuk layar reveal privat.
     pub fn description(self) -> &'static str {
         match self {
-            Role::Civilian => "Kamu warga biasa. Jelaskan katamu tanpa terlalu jelas, temukan Undercover dan Mr. White.",
+            Role::Civilian => "Jelaskan katamu tanpa terlalu jelas. Hati-hati: ada Undercover yang katanya sedikit berbeda (dan ia sendiri tidak tahu), serta Mr. White yang tidak punya kata.",
             Role::Undercover => "Katamu berbeda dari Civilian. Berbaurlah dan bertahan sampai jumlahmu menyamai lawan.",
             Role::MrWhite => "Kamu tidak punya kata. Dengarkan pemain lain. Jika tereliminasi, tebak kata Civilian untuk menang.",
             Role::Doctor => "Tim Civilian. Setiap ronde kamu boleh melindungi satu pemain lain dari eliminasi voting.",
             Role::Detective => "Tim Civilian. Setiap ronde kamu boleh memeriksa role tepat satu pemain lain secara rahasia.",
+        }
+    }
+
+    /// Role yang ditampilkan ke pemilik kartu saat reveal privat.
+    /// Undercover tidak diberi tahu perannya: ia melihat dirinya sebagai Civilian
+    /// (dengan kata Undercover) dan baru tahu saat kartunya dibuka.
+    pub fn shown_to_self(self) -> Role {
+        match self {
+            Role::Undercover => Role::Civilian,
+            other => other,
         }
     }
 
@@ -87,6 +97,14 @@ mod tests {
             assert_eq!(Role::from_db_str(r.as_db_str()), Some(r));
         }
         assert_eq!(Role::from_db_str("X"), None);
+    }
+
+    #[test]
+    fn undercover_does_not_see_own_role() {
+        assert_eq!(Role::Undercover.shown_to_self(), Role::Civilian);
+        for r in [Role::Civilian, Role::MrWhite, Role::Doctor, Role::Detective] {
+            assert_eq!(r.shown_to_self(), r);
+        }
     }
 
     #[test]
