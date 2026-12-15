@@ -24,7 +24,7 @@ echo "INPUT(-lclang_rt.builtins-aarch64-android -lunwind)" > "$GCC_DIR/libgcc.a"
 cat > "$TC/bin/$TRIPLE-ld" <<WRAP
 #!/usr/bin/env bash
 exec "$TC/bin/ld.lld" "$SYSROOT/usr/lib/$TRIPLE/$API/crtbegin_so.o" "\$@" \\
-  -L "$CLANG_LIB" -L "$SYSROOT/usr/lib/$TRIPLE/$API" -L "$SYSROOT/usr/lib/$TRIPLE" \\
+  -L "$CLANG_LIB" -L "$CLANG_LIB/.." -L "$SYSROOT/usr/lib/$TRIPLE/$API" -L "$SYSROOT/usr/lib/$TRIPLE" \\
   -lclang_rt.builtins-aarch64-android "$SYSROOT/usr/lib/$TRIPLE/$API/crtend_so.o"
 WRAP
 chmod +x "$TC/bin/$TRIPLE-ld"
