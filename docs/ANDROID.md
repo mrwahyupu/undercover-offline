@@ -1,9 +1,20 @@
 # Build APK Android (ARM64)
 
-> **Status:** kode sudah lolos `cargo clippy --target aarch64-linux-android -- -D warnings`.
-> APK **belum** pernah dibangun dan diuji di perangkat, karena lingkungan pengembangan
-> yang dipakai tidak bisa mengunduh Android SDK/NDK. Ikuti langkah di bawah di komputer
-> yang memiliki SDK/NDK, lalu uji di perangkat sebelum dirilis.
+> **Status:** APK ARM64 berhasil dibangun otomatis oleh GitHub Actions
+> (`.github/workflows/android.yml`) dan diterbitkan di halaman **Releases** repo
+> (APK sudah dicek: hanya `lib/arm64-v8a`, tanpa `uses-permission`).
+> APK belum diuji di perangkat fisik; gunakan checklist di bawah.
+
+## Cara termudah: unduh dari GitHub Releases
+Setiap push ke `main` menjalankan test lalu membangun `undercover-offline.apk`
+(ditandatangani debug key, cukup untuk dipasang/diuji). Buka halaman Releases repo di HP,
+unduh APK terbaru, lalu izinkan "Instal aplikasi tidak dikenal" untuk browser.
+
+Catatan teknis workflow (cargo-quad-apk 0.1.4 dibuat untuk toolchain lama):
+- `Cargo.lock` harus versi 3 dan dependensi tanpa edition 2024 (library cargo 0.62 di dalamnya).
+  Karena itu dipakai `rusqlite 0.32` dan tidak memakai `uuid`/`chrono`.
+- Hanya build-tools 30.0.3 yang terlihat (butuh `dx`), JDK 8 (butuh `rt.jar`).
+- NDK r25 diberi pembungkus `aarch64-linux-android-{ar,readelf,ld}` oleh `.github/ndk-compat.sh`.
 
 ## Konfigurasi yang sudah disiapkan
 - `Cargo.toml` → `[package.metadata.android]` untuk **cargo-quad-apk** (packager resmi Macroquad):
@@ -18,7 +29,8 @@
 - Font dan katalog kata di-embed ke binary; tidak perlu folder `assets` di APK.
 
 ## Opsi A — Build native (disarankan)
-Prasyarat: JDK 17, Android SDK (platform 33/34, build-tools), Android NDK r25b–r27, Rust stable terbaru.
+Prasyarat: JDK 8, Android SDK (platform 33, **build-tools 30.0.3** saja), Android NDK r25b, Rust stable terbaru.
+Jalankan juga `bash .github/ndk-compat.sh $NDK_HOME` sekali (lihat catatan teknis di atas).
 
 ```bash
 rustup target add aarch64-linux-android
